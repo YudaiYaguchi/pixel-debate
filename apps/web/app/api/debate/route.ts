@@ -2,8 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { runDebate } from "@/features/debate/server/engine";
 import { DEFAULT_ROUNDS, debateRequestSchema } from "@/features/debate/types";
 
-export const dynamic = "force-dynamic";
-
 const MAX_CONCURRENT = 2;
 const TIMEOUT_MS = 10 * 60 * 1000;
 let active = 0;

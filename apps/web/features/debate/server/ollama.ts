@@ -26,6 +26,8 @@ export async function* streamOllama(opts: StreamOptions): AsyncGenerator<string>
         model: MODEL,
         messages: opts.messages,
         stream: true,
+        // gemma4 は思考モードだと num_predict を思考で使い切り本文が空になるため無効化
+        think: false,
         ...(opts.json ? { format: "json" } : {}),
         options: { num_predict: opts.maxTokens ?? 300, temperature: 0.8 },
       }),
