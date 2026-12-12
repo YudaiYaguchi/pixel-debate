@@ -60,3 +60,5 @@ features/<name>/
 ```bash
 npx shadcn@latest add <component>   # components/ui/ に追加される
 ```
+
+プロジェクト全体のセットアップ手順（Ollamaの起動を含む）はリポジトリ直下の [README](../../README.md) を参照してください。
