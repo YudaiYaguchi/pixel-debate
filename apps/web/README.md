@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AI Conversation – Web
 
-## Getting Started
+Next.js (App Router) + TypeScript + Tailwind CSS + shadcn/ui のフロントエンドです。
 
-First, run the development server:
+## 開発
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env   # LLM_BASE_URL などを設定
+npm install
+npm run dev            # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## ディレクトリ構成
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+**Feature-based（機能ベース）** を採用しています。機能ごとにコンポーネント・API・型をまとめ、`app/` はルーティングに専念させます。
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+apps/web/
+├─ app/                        # ルーティングと薄いページ/Route Handler のみ
+│  ├─ api/chat/route.ts        # HTTP の入出力だけ。ロジックは features に委譲
+│  ├─ layout.tsx
+│  ├─ page.tsx
+│  └─ globals.css
+├─ features/                   # 機能単位（中心になる層）
+│  └─ chat/
+│     ├─ components/           # ChatPanel など、この機能専用の UI
+│     ├─ server/               # サーバー専用処理（LLM 呼び出し。server-only で保護）
+│     ├─ api.ts                # ブラウザ → /api/chat の fetch ラッパー
+│     ├─ types.ts              # zod スキーマと型（リクエスト検証に使用）
+│     └─ index.ts              # 公開 API（外部はここ経由で import）
+├─ components/
+│  └─ ui/                      # shadcn/ui の汎用部品のみ（業務ロジック禁止）
+└─ lib/                        # 共通ユーティリティ（cn など）
+```
 
-## Learn More
+## 設計ルール
 
-To learn more about Next.js, take a look at the following resources:
+1. **依存は一方向**: `app → features → components/ui, lib`。逆向きの import は禁止です。
+2. **features 同士は直接 import しない**: 共有したくなったら `components/ui` か `lib` に移します。
+3. **`app/` に業務ロジックを書かない**: ページは features のコンポーネントを組み立てるだけ、Route Handler は入出力の変換だけにします。
+4. **コロケーション**: 1 つの機能でしか使わないものは、その `features/<name>/` の中に置きます。他でも必要になったら（目安: 3 回使われたら）共通化します。
+5. **Server / Client の境界**: 基本は Server Component。状態やイベントが必要な部品だけ `"use client"` を付けます。`features/*/server/` はブラウザから import しません。
+6. **外部への公開は `index.ts` 経由**: `features/chat/index.ts` で export したものだけを他の層が使います。
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 新しい機能の追加手順
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+features/<name>/
+├─ components/
+├─ api.ts       # 必要なら
+├─ server/      # 必要なら
+├─ types.ts
+└─ index.ts
+```
 
-## Deploy on Vercel
+`app/` から `@/features/<name>` を import して使います。
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## shadcn/ui
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npx shadcn@latest add <component>   # components/ui/ に追加される
+```
